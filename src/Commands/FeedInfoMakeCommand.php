@@ -9,6 +9,9 @@ use Illuminate\Console\GeneratorCommand;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Input\InputOption;
 
+use function base_path;
+use function is_file;
+
 #[AsCommand('make:feed-info', 'Create a new feed info')]
 final class FeedInfoMakeCommand extends GeneratorCommand
 {
@@ -18,6 +21,10 @@ final class FeedInfoMakeCommand extends GeneratorCommand
 
     protected function getStub(): string
     {
+        if (is_file($path = base_path('stubs/feed_info.stub'))) {
+            return $path;
+        }
+
         return __DIR__ . '/../../stubs/feed_info.stub';
     }
 

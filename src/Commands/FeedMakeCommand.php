@@ -14,6 +14,8 @@ use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Input\InputOption;
 
 use function app;
+use function base_path;
+use function is_file;
 use function vsprintf;
 
 #[AsCommand('make:feed', 'Create a new feed')]
@@ -81,6 +83,10 @@ final class FeedMakeCommand extends GeneratorCommand
 
     protected function getStub(): string
     {
+        if (is_file($path = base_path('stubs/feed.stub'))) {
+            return $path;
+        }
+
         return __DIR__ . '/../../stubs/feed.stub';
     }
 
