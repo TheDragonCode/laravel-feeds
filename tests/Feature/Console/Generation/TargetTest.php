@@ -127,15 +127,21 @@ test('rejects invalid target requests before generation', function () {
         'Feed [' . TargetedFeed::class . '] target [404] not found.',
     );
 
-    config()->set('feeds.queue.enabled', true);
+    Queue::fake();
 
-    expect(fn () => artisan(FeedGenerateCommand::class, [
-        'feed'     => $ordinary->slug,
-        '--target' => ['42'],
-    ])->run())->toThrow(
-        InvalidArgumentException::class,
-        'Feed [' . FullFeed::class . '] does not support target [42].',
-    );
+    foreach ([false, true] as $usesQueue) {
+        config()->set('feeds.queue.enabled', $usesQueue);
+
+        expect(fn () => artisan(FeedGenerateCommand::class, [
+            'feed'     => $ordinary->slug,
+            '--target' => ['42'],
+        ])->run())->toThrow(
+            InvalidArgumentException::class,
+            'Feed [' . FullFeed::class . '] does not support target [42].',
+        );
+    }
+
+    Queue::assertNothingPushed();
 
     expect(fn () => artisan(FeedGenerateCommand::class, [
         'feed'     => $registration->slug,
