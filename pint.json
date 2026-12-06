@@ -4,7 +4,7 @@
         "tests/Fixtures"
     ],
     "rules": {
-        "@PHP8x2Migration": true,
+        "@PHP8x4Migration": true,
         "concat_space": {
             "spacing": "one"
         },
