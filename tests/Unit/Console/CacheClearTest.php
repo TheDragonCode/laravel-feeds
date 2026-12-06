@@ -24,6 +24,7 @@ test('clearing the cache removes the feed lock directory', function () {
     artisan('cache:clear')->assertSuccessful()->run();
 
     $this->assertDirectoryDoesNotExist($locks);
+    $this->assertFileExists($cache . '/laravel-feeds.lock');
     $this->assertFileExists($cache . '/unrelated');
 
     artisan('cache:clear')->assertSuccessful()->run();

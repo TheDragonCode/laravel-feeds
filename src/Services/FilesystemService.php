@@ -62,7 +62,7 @@ class FilesystemService
     protected const OWNERSHIP_FORMAT    = 'dragon-code/laravel-feeds-ownership';
     protected const OWNERSHIP_VERSION   = 1;
     protected const LOCK_DIRECTORY      = 'framework/cache/laravel-feeds';
-    protected const LOCK_GUARD          = 'framework/laravel-feeds.lock';
+    protected const LOCK_GUARD          = self::LOCK_DIRECTORY . '.lock';
 
     /** @var array<string, int> */
     protected static array $activeLocks = [];
