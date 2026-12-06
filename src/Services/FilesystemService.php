@@ -32,6 +32,7 @@ use function get_class;
 use function hash;
 use function implode;
 use function is_array;
+use function is_link;
 use function is_resource;
 use function is_string;
 use function json_decode;
@@ -42,6 +43,7 @@ use function preg_match;
 use function preg_quote;
 use function random_bytes;
 use function realpath;
+use function rmdir;
 use function sort;
 use function storage_path;
 use function str_contains;
@@ -59,6 +61,11 @@ class FilesystemService
     protected const OWNERSHIP_FILENAME  = 'ownership.json';
     protected const OWNERSHIP_FORMAT    = 'dragon-code/laravel-feeds-ownership';
     protected const OWNERSHIP_VERSION   = 1;
+    protected const LOCK_DIRECTORY      = 'framework/cache/laravel-feeds';
+    protected const LOCK_GUARD          = 'framework/laravel-feeds.lock';
+
+    /** @var array<string, int> */
+    protected static array $activeLocks = [];
 
     public function __construct(
         protected File $file,
@@ -156,14 +163,57 @@ class FilesystemService
 
     public function lock(string $path, Closure $callback, bool $block = true): mixed
     {
-        $lock = new LockableFile($this->lockPath($path), 'c+');
+        $guardPath = storage_path(self::LOCK_GUARD);
+        $guard     = new LockableFile($guardPath, 'c+');
+        $guardKey  = $this->pathKey($guardPath);
+        $lock      = null;
+
+        self::$activeLocks[$guardKey] = (self::$activeLocks[$guardKey] ?? 0) + 1;
 
         try {
+            $guard->getSharedLock($block);
+
+            $lock = new LockableFile($this->lockPath($path), 'c+');
             $lock->getExclusiveLock($block);
 
             return $callback();
         } finally {
-            $lock->close();
+            $lock?->close();
+            $guard->close();
+
+            if (--self::$activeLocks[$guardKey] === 0) {
+                unset(self::$activeLocks[$guardKey]);
+            }
+        }
+    }
+
+    public function clearLocks(): void
+    {
+        $directory = storage_path(self::LOCK_DIRECTORY);
+
+        if (! $this->file->exists($directory) && ! is_link($directory)) {
+            return;
+        }
+
+        $guardPath = storage_path(self::LOCK_GUARD);
+        $guard     = new LockableFile($guardPath, 'c+');
+
+        try {
+            // A publication callback cannot wait for its own shared lock.
+            $guard->getExclusiveLock(! isset(self::$activeLocks[$this->pathKey($guardPath)]));
+
+            if (! is_link($directory)) {
+                $this->file->deleteDirectory($directory);
+            } elseif (! $this->file->delete($directory)) {
+                // Windows requires rmdir for directory symlinks.
+                @rmdir($directory);
+            }
+
+            if ($this->file->exists($directory) || is_link($directory)) {
+                throw new RuntimeException("Unable to remove the feed lock directory: [$directory].");
+            }
+        } finally {
+            $guard->close();
         }
     }
 
@@ -566,7 +616,7 @@ class FilesystemService
     protected function lockPath(string $path): string
     {
         return storage_path(
-            'framework/cache/laravel-feeds/' . hash('sha256', $this->pathKey($path)) . '.lock'
+            self::LOCK_DIRECTORY . '/' . hash('sha256', $this->pathKey($path)) . '.lock'
         );
     }
 
