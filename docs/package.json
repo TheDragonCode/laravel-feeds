@@ -60,6 +60,7 @@
         },
         "@puppeteer/browsers": "3.3.1",
         "basic-ftp": "6.2.6",
+        "chrome-launcher": "1.2.3",
         "image-size": "2.3.0",
         "js-yaml": "5.5.0",
         "nanoid": "6.0.2",
