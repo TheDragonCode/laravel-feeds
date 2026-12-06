@@ -9,6 +9,8 @@ use DragonCode\LaravelFeed\Commands\FeedInfoMakeCommand;
 use DragonCode\LaravelFeed\Commands\FeedItemMakeCommand;
 use DragonCode\LaravelFeed\Commands\FeedListCommand;
 use DragonCode\LaravelFeed\Commands\FeedMakeCommand;
+use DragonCode\LaravelFeed\Services\FilesystemService;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\ServiceProvider;
 
 class LaravelFeedServiceProvider extends ServiceProvider
@@ -20,6 +22,8 @@ class LaravelFeedServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        Event::listen('cache:cleared', [FilesystemService::class, 'clearLocks']);
+
         // @codeCoverageIgnoreStart
         if (! $this->app->runningInConsole()) {
             return;
