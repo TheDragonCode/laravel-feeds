@@ -50,24 +50,25 @@
         "@docusaurus/module-type-aliases": "3.10.2",
         "@docusaurus/types": "3.10.2",
         "@lhci/cli": "^0.16.1",
-        "@playwright/test": "^1.64.1",
-        "@types/react": "^19.3.1",
+        "@playwright/test": "^1.65.2",
+        "@types/react": "^19.3.3",
         "typescript": "~7.0.2"
     },
     "overrides": {
         "@lhci/utils": {
             "js-yaml": "3.15.2"
         },
-        "@puppeteer/browsers": "3.2.5",
-        "basic-ftp": "6.2.3",
-        "image-size": "2.0.4",
+        "@puppeteer/browsers": "3.3.1",
+        "basic-ftp": "6.2.6",
+        "image-size": "2.3.0",
         "js-yaml": "5.5.0",
         "nanoid": "6.0.2",
-        "postcss-selector-parser": "7.1.7",
-        "serialize-javascript": "7.1.2",
+        "postcss-selector-parser": "7.2.1",
+        "serialize-javascript": "7.1.5",
         "tinypool": "2.2.0",
         "tmp": "0.2.7",
-        "uuid": "14.0.3"
+        "uuid": "14.0.3",
+        "websocket-driver": "0.8.3"
     },
     "browserslist": {
         "production": [
@@ -85,7 +86,7 @@
         "node": "^22.12.0 || ^24.0.0 || >=26.0.0"
     },
     "allowScripts": {
-        "@swc/core@1.16.18": true,
+        "@swc/core@1.16.30": true,
         "core-js": false
     }
 }
