@@ -41,7 +41,7 @@
         "pestphp/pest": "^5.0",
         "pestphp/pest-plugin-laravel": "^5.0",
         "pestphp/pest-plugin-type-coverage": "^5.0",
-        "phpstan/phpstan": "~2.3.5",
+        "phpstan/phpstan": "~2.3.5 || ~2.4.0",
         "spatie/laravel-data": "^4.23",
         "symfony/var-dumper": "^7.3 || ^8.0"
     },
