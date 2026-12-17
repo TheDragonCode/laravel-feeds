@@ -51,7 +51,7 @@
         "@docusaurus/types": "3.10.2",
         "@lhci/cli": "^0.16.1",
         "@playwright/test": "^1.65.2",
-        "@types/react": "^19.3.3",
+        "@types/react": "^19.3.4",
         "typescript": "~7.0.2"
     },
     "overrides": {
